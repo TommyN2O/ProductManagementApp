@@ -1,0 +1,282 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ProductManagementApp.ViewModels"
+             x:Class="ProductManagementApp.Views.ProductListPage"
+             x:DataType="vm:ProductListPageViewModel"
+             Background="#F8F9FA"
+             FontFamily="Segoe UI">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Back Button-->
+        <Button Grid.Row="0" 
+                Content="Back" 
+                Command="{Binding BackToMainCommand}" 
+                Background="#95A5A6"
+                Foreground="White"
+                CornerRadius="6"
+                Padding="8,6"
+                FontWeight="SemiBold"
+                FontSize="13"
+                Width="100"
+                Height="40"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                Margin="8"/>
+
+        <!-- Header -->
+        <Border Grid.Row="1" 
+                Background="#007ACC"
+                CornerRadius="8"
+                Padding="20"
+                Margin="0,16,0,20">
+            <StackPanel Spacing="12">
+                <TextBlock Text="Product List" 
+                           FontSize="32" 
+                           FontWeight="Bold" 
+                           Foreground="White"
+                           HorizontalAlignment="Center"/>
+                
+                <!-- Product Count Info -->
+                <TextBlock Text="{Binding FilteredProducts.Count, StringFormat='Available {0} items'}" 
+                           FontSize="16" 
+                           Foreground="White"
+                           HorizontalAlignment="Center"
+                           Opacity="0.9"/>
+            </StackPanel>
+        </Border>
+        
+        <!-- Search Bar and Action Buttons -->
+        <Border Grid.Row="2" 
+                Background="White"
+                BorderBrush="#E0E0E0"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16"
+                Margin="0,0,0,20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <!-- Search TextBox with embedded Clear button -->
+                <Grid Grid.Column="0" Margin="0,0,12,0">
+                    <TextBox Text="{Binding SearchText, Mode=TwoWay}"
+                             Watermark="Search products by name, description, category or price..."
+                             BorderBrush="#BDC3C7"
+                             BorderThickness="2"
+                             CornerRadius="4"
+                             Padding="12,8,45,8"
+                             FontSize="14"
+                             Height="40"
+                             Background="White"
+                             VerticalContentAlignment="Center"/>
+                    
+                    <!-- Clear button (X) inside search box -->
+                    <Button Command="{Binding ClearSearchCommand}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Width="30"
+                            Height="30"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Margin="0,0,6,0"
+                            Cursor="Hand"
+                            CornerRadius="15"
+                            IsVisible="{Binding SearchText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <Button.Content>
+                            <TextBlock Text="✕" 
+                                       FontSize="16" 
+                                       Foreground="#95A5A6"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontWeight="Bold"/>
+                        </Button.Content>
+                        <Button.Styles>
+                            <Style Selector="Button:pointerover">
+                                <Setter Property="Background" Value="#F0F0F0"/>
+                            </Style>
+                            <Style Selector="Button:pointerover TextBlock">
+                                <Setter Property="Foreground" Value="#E74C3C"/>
+                            </Style>
+                        </Button.Styles>
+                    </Button>
+                </Grid>
+                
+                <!-- Add Product Button -->
+                <Button Grid.Column="1"
+                        Content="+ Add"
+                        Command="{Binding AddProductCommand}"
+                        Background="#007ACC"
+                        Foreground="White"
+                        CornerRadius="4"
+                        Padding="8,6"
+                        FontWeight="SemiBold"
+                        FontSize="13"
+                        Height="40"
+                        Width="80"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        Margin="0,0,8,0"/>
+                
+                <!-- Edit Product Button -->
+                <Button Grid.Column="2"
+                        Content="Edit"
+                        Command="{Binding EditProductCommand}"
+                        Background="#F39C12"
+                        Foreground="White"
+                        CornerRadius="4"
+                        Padding="8,6"
+                        FontWeight="SemiBold"
+                        FontSize="13"
+                        Height="40"
+                        Width="70"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        IsEnabled="{Binding IsProductSelected}"
+                        Margin="0,0,8,0"/>
+                
+                <!-- Delete Product Button -->
+                <Button Grid.Column="3"
+                        Content="Delete"
+                        Command="{Binding DeleteProductCommand}"
+                        Background="#E74C3C"
+                        Foreground="White"
+                        CornerRadius="4"
+                        Padding="8,6"
+                        FontWeight="SemiBold"
+                        FontSize="13"
+                        Height="40"
+                        Width="70"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        IsEnabled="{Binding IsProductSelected}"/>
+            </Grid>
+        </Border>
+
+        <!-- Product List - Selectable Items -->
+        <ListBox Grid.Row="3" 
+                 ItemsSource="{Binding FilteredProducts}"
+                 SelectedItem="{Binding SelectedProduct, Mode=TwoWay}"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 SelectionMode="Single">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Background="White"
+                            BorderBrush="#E0E0E0"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="16"
+                            Margin="0,4">
+
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            
+                            <!-- Main product info row -->
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="3*"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <TextBlock Grid.Column="0" 
+                                           Text="{Binding Name}" 
+                                           FontSize="14"
+                                           Foreground="#2C3E50"
+                                           VerticalAlignment="Center"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="1" 
+                                           Text="{Binding Price, StringFormat=\{0:F2\} €}"
+                                           FontSize="14"
+                                           Foreground="#2C3E50"
+                                           VerticalAlignment="Center"
+                                           FontWeight="SemiBold"/>
+                                <TextBlock Grid.Column="2" 
+                                           Text="{Binding Category}" 
+                                           FontSize="14"
+                                           Foreground="#7F8C8D"
+                                           VerticalAlignment="Center"
+                                           FontStyle="Italic"/>
+                                <TextBlock Grid.Column="3" 
+                                           Text="{Binding Description}" 
+                                           FontSize="14"
+                                           Foreground="#2C3E50"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           Opacity="0.8"/>
+                            </Grid>
+                            
+                            <!-- Variant options row -->
+                            <StackPanel Grid.Row="1" 
+                                        Orientation="Horizontal" 
+                                        Spacing="4" 
+                                        Margin="0,8,0,0"
+                                        IsVisible="{Binding HasAssignedOptions}">
+                                
+                                <TextBlock Text="Options:" 
+                                           FontSize="11"
+                                           Foreground="#7F8C8D"
+                                           VerticalAlignment="Center"
+                                           FontWeight="Medium"/>
+                                
+                                <ItemsControl ItemsSource="{Binding AssignedVariantOptions}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="4"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#E8F4FD"
+                                                    BorderBrush="#007ACC"
+                                                    BorderThickness="1"
+                                                    CornerRadius="12"
+                                                    Padding="6,2">
+                                                <TextBlock Text="{Binding Value}"
+                                                           FontSize="10"
+                                                           Foreground="#007ACC"
+                                                           FontWeight="Medium"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+            <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Margin" Value="0,2"/>
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="BorderThickness" Value="0"/>
+                    <Setter Property="BorderBrush" Value="Transparent"/>
+                </Style>
+                <Style Selector="ListBoxItem:selected">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="BorderThickness" Value="0"/>
+                    <Setter Property="BorderBrush" Value="Transparent"/>
+                </Style>
+            </ListBox.Styles>
+        </ListBox>
+    </Grid>
+</UserControl>

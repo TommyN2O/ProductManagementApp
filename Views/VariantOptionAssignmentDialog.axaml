@@ -1,0 +1,106 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ProductManagementApp.ViewModels"
+        xmlns:models="using:ProductManagementApp.Models"
+        x:Class="ProductManagementApp.Views.VariantOptionAssignmentDialog"
+        x:DataType="vm:VariantOptionAssignmentDialogViewModel"
+        Title="Assign Variant Options"
+        Width="600"
+        Height="500"
+        CanResize="True"
+        WindowStartupLocation="CenterOwner"
+        Background="#F8F9FA"
+        FontFamily="Segoe UI">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <TextBlock Grid.Row="0" 
+                   Text="Assign Variant Options to Product" 
+                   FontSize="20" 
+                   FontWeight="Bold" 
+                   Foreground="#2C3E50"
+                   Margin="0,0,0,20"/>
+
+        <!-- Content -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding VariantDisplayModels}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="16"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:VariantDisplayModel">
+                        <Border Background="White"
+                                BorderBrush="#E0E0E0"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="16">
+                            <StackPanel Spacing="12">
+                                <!-- Variant Header -->
+                                <TextBlock Text="{Binding Variant.Name, StringFormat=\{0\} Options}"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           Foreground="#2C3E50"/>
+                                
+                                <TextBlock Text="{Binding Variant.Description}"
+                                           FontSize="12"
+                                           Foreground="#7F8C8D"
+                                           Margin="0,-8,0,0"
+                                           IsVisible="{Binding Variant.Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                
+                                <!-- Options List -->
+                                <ItemsControl ItemsSource="{Binding OptionModels}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="6"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:OptionDisplayModel">
+                                            <CheckBox Content="{Binding Option.DisplayName}"
+                                                      FontSize="13"
+                                                      IsChecked="{Binding IsSelected}"
+                                                      Command="{Binding ToggleSelectionCommand}"
+                                                      CommandParameter="{Binding}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Dialog Buttons -->
+        <StackPanel Grid.Row="2" 
+                    Orientation="Horizontal" 
+                    HorizontalAlignment="Right" 
+                    Spacing="12"
+                    Margin="0,20,0,0">
+            <Button Content="Apply Changes"
+                    Click="ApplyButton_Click"
+                    Background="#27AE60"
+                    Foreground="White"
+                    CornerRadius="6"
+                    Padding="16,8"
+                    FontSize="14"
+                    FontWeight="SemiBold"/>
+            <Button Content="Cancel"
+                    Click="CancelButton_Click"
+                    Background="#95A5A6"
+                    Foreground="White"
+                    CornerRadius="6"
+                    Padding="16,8"
+                    FontSize="14"
+                    FontWeight="SemiBold"/>
+        </StackPanel>
+    </Grid>
+</Window>

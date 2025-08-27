@@ -1,0 +1,266 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ProductManagementApp.ViewModels"
+             x:Class="ProductManagementApp.Views.ProductDetailPage"
+             x:DataType="vm:ProductDetailPageViewModel"
+             Background="#F8F9FA"
+             FontFamily="Segoe UI">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="20" Spacing="20">
+        <!-- Simple Header -->
+        <TextBlock Text="Product Details" 
+                   FontSize="28" 
+                   FontWeight="Bold" 
+                   Foreground="#2C3E50"
+                   Margin="0,0,0,16"/>
+        
+        <!-- Form with Validation -->
+        <Border Background="White"
+                BorderBrush="#E0E0E0"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16">
+            <StackPanel Spacing="16">
+                <!-- Name Field with Validation -->
+                <TextBlock Text="Product Name: *" 
+                           FontSize="14" 
+                           FontWeight="SemiBold" 
+                           Foreground="#2C3E50" 
+                           Margin="0,0,0,4"/>
+                <TextBox Text="{Binding Product.Name, Mode=TwoWay, FallbackValue=''}" 
+                         BorderBrush="#BDC3C7"
+                         BorderThickness="2"
+                         CornerRadius="4"
+                         Padding="12"
+                         FontSize="14"
+                         MinHeight="40"
+                         Background="White"
+                         Name="NameTextBox"/>
+                <TextBlock Text="{Binding NameError}" 
+                           FontSize="12"
+                           Foreground="#E74C3C"
+                           IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+             
+                <!-- Price Field with Validation -->
+                <TextBlock Text="Price: *" 
+                           FontSize="14" 
+                           FontWeight="SemiBold" 
+                           Foreground="#2C3E50" 
+                           Margin="0,0,0,4"/>
+                <TextBox Text="{Binding PriceText, Mode=TwoWay}" 
+                         BorderBrush="#BDC3C7"
+                         BorderThickness="2"
+                         CornerRadius="4"
+                         Padding="12"
+                         FontSize="14"
+                         MinHeight="40"
+                         Background="White"
+                         Name="PriceTextBox"/>
+                <TextBlock Text="{Binding PriceError}" 
+                           FontSize="12"
+                           Foreground="#E74C3C"
+                           IsVisible="{Binding PriceError, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+             
+                <!-- Category Field -->
+                <TextBlock Text="Category:" 
+                           FontSize="14" 
+                           FontWeight="SemiBold" 
+                           Foreground="#2C3E50" 
+                           Margin="0,0,0,4"/>
+                <TextBox Text="{Binding Product.Category, Mode=TwoWay, FallbackValue=''}" 
+                         BorderBrush="#BDC3C7"
+                         BorderThickness="2"
+                         CornerRadius="4"
+                         Padding="12"
+                         FontSize="14"
+                         MinHeight="40"
+                         Background="White"/>
+                
+                <!-- Description Field -->
+                <TextBlock Text="Description:" 
+                           FontSize="14" 
+                           FontWeight="SemiBold" 
+                           Foreground="#2C3E50" 
+                           Margin="0,0,0,4"/>
+                <TextBox Text="{Binding Product.Description, Mode=TwoWay, FallbackValue=''}" 
+                         BorderBrush="#BDC3C7"
+                         BorderThickness="2"
+                         CornerRadius="4"
+                         Padding="12"
+                         FontSize="14"
+                         Height="80"
+                         Background="White"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+        
+        <!-- Product Variants Section -->
+        <Border Background="White"
+                BorderBrush="#E0E0E0"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16">
+            <StackPanel Spacing="16">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="Product Variants" 
+                               FontSize="18" 
+                               FontWeight="SemiBold" 
+                               Foreground="#2C3E50"
+                               VerticalAlignment="Center"/>
+                    <Button Content="Manage Variants"
+                            Click="ManageVariantsButton_Click"
+                            Background="#007ACC"
+                            Foreground="White"
+                            CornerRadius="4"
+                            Padding="12,6"
+                            FontSize="12"
+                            FontWeight="SemiBold"/>
+                </StackPanel>
+                
+                <!-- Available Variants Display -->
+                <StackPanel Name="VariantsDisplay" Spacing="8">
+                    <TextBlock Text="Available Variants:" 
+                               FontSize="14" 
+                               FontWeight="SemiBold" 
+                               Foreground="#2C3E50"/>
+                    
+                    <ItemsControl ItemsSource="{Binding Product.Variants}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#F8F9FA"
+                                        BorderBrush="#E0E0E0"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Padding="8"
+                                        Margin="0,2">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" 
+                                                   FontWeight="SemiBold" 
+                                                   FontSize="13"
+                                                   Foreground="#2C3E50"/>
+                                        <TextBlock Text="{Binding Description}" 
+                                                   FontSize="11" 
+                                                   Foreground="#7F8C8D"/>
+                                        
+                                        <!-- Options for this variant -->
+                                        <ItemsControl ItemsSource="{Binding Options}" Margin="0,4,0,0">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel Orientation="Horizontal"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="#E3F2FD"
+                                                            BorderBrush="#007ACC"
+                                                            BorderThickness="1"
+                                                            CornerRadius="12"
+                                                            Padding="6,2"
+                                                            Margin="2">
+                                                        <TextBlock Text="{Binding DisplayName}" 
+                                                                   FontSize="10"
+                                                                   Foreground="#007ACC"/>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                
+                <!-- Assigned Variant Options -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Assigned Options for this Product:" 
+                               FontSize="14" 
+                               FontWeight="SemiBold" 
+                               Foreground="#2C3E50"/>
+                    
+                    <Button Content="Assign Variant Options"
+                            Click="AssignVariantOptionsButton_Click"
+                            Background="#F39C12"
+                            Foreground="White"
+                            CornerRadius="4"
+                            Padding="12,6"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            HorizontalAlignment="Left"/>
+                    
+                    <ItemsControl ItemsSource="{Binding Product.AssignedVariantOptions}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#27AE60"
+                                        BorderBrush="#27AE60"
+                                        BorderThickness="1"
+                                        CornerRadius="12"
+                                        Padding="8,4"
+                                        Margin="2">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <TextBlock Text="{Binding DisplayName}" 
+                                                   FontSize="11"
+                                                   Foreground="White"
+                                                   FontWeight="SemiBold"/>
+                                        <Button Content="✕"
+                                                Background="Transparent"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                Padding="2"
+                                                FontSize="8"
+                                                Click="RemoveAssignedOptionButton_Click"
+                                                Tag="{Binding}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        
+        <!-- Action Buttons -->
+        <StackPanel Orientation="Horizontal" Spacing="16" HorizontalAlignment="Right">
+            <Button Content="Save" 
+                    Click="SaveButton_Click"
+                    Background="#27AE60"
+                    Foreground="White"
+                    CornerRadius="6"
+                    Padding="8,6"
+                    FontWeight="SemiBold"
+                    FontSize="14"
+                    Height="40"
+                    Width="100"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    IsEnabled="{Binding IsValid}"/>
+            
+            <Button Content="Cancel" 
+                    Click="CancelButton_Click"
+                    Background="#95A5A6"
+                    Foreground="White"
+                    CornerRadius="6"
+                    Padding="8,6"
+                    FontWeight="SemiBold"
+                    FontSize="14"
+                    Height="40"
+                    Width="100"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"/>
+        </StackPanel>
+        
+        <!-- Validation Info -->
+        <TextBlock Text="* Required fields" 
+                   FontSize="12"
+                   Foreground="#7F8C8D"
+                   HorizontalAlignment="Left"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ProductManagementApp.ViewModels"
+        x:Class="ProductManagementApp.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Product Manager" Width="900" Height="650"
+        Background="#F8F9FA"
+        FontFamily="Segoe UI">
+
+    <Grid>
+        <!-- Show navigation menu only when no page is selected -->
+        <Grid RowDefinitions="Auto,Auto,*" Margin="0" IsVisible="{Binding CurrentPage, Converter={x:Static ObjectConverters.IsNull}}">
+            <!-- Header -->
+            <Border Background="#007ACC" 
+                    CornerRadius="8" 
+                    Padding="20" 
+                    Grid.Row="0" 
+                    Margin="20">
+                <TextBlock Text="Product Management App" 
+                           FontSize="24" 
+                           FontWeight="Bold" 
+                           Foreground="White"
+                           HorizontalAlignment="Center"/>
+            </Border>
+
+            <!-- Navigation menu - Product List button on the left -->
+            <Border Background="#F8F9FA" Grid.Row="1" Padding="20">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <!-- Product List Box -->
+                    <Button Command="{Binding NavigateToListCommand}" Width="250" Height="180"
+                            Background="White" 
+                            BorderBrush="#007ACC" 
+                            BorderThickness="2" 
+                            CornerRadius="10"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                            <Image Source="avares://ProductManagementApp/Assets/products.png" Width="100" Height="100"/>
+                            <TextBlock Text="Product List" 
+                                       FontWeight="SemiBold" 
+                                       FontSize="16"
+                                       Foreground="#2C3E50"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center"/>
+                        </StackPanel>
+                        <Button.Styles>
+                            <Style Selector="Button:hover">
+                                <Setter Property="Background" Value="#007ACC"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Style>
+                        </Button.Styles>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Show page content when a page is selected -->
+        <ContentControl Content="{Binding CurrentPage}" IsVisible="{Binding CurrentPage, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+    </Grid>
+</Window>
